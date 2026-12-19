@@ -1,7 +1,7 @@
 # Architektur
 
-Wie die Teile zusammenspielen — vom Dienst auf dem verwalteten Rechner bis zur
-Kachel im Browser und zur App am Handy.
+Wie die Teile zusammenspielen – vom Agent auf dem verwalteten Rechner über den
+Docker-Stack bis zur Weboberfläche und zur App am Handy.
 
 ← [Übersicht](../README.md) · [Komponenten](komponenten.md) · [Wegweiser](wegweiser.md)
 
@@ -11,71 +11,148 @@ Kachel im Browser und zur App am Handy.
 
 ```mermaid
 flowchart TB
-    subgraph R["Verwaltete Rechner"]
+    subgraph R["Verwaltetes Netz"]
         direction LR
-        RW["Windows-Agent<br/>Dienst (Go)"]
-        RL["Linux-Agent<br/>systemd (Go)"]
+        AW["Windows-Agent<br/>Dienst + Tray (Go)"]
+        AL["Linux-/Pi-Agent<br/>systemd, Dienstkonto (Go)"]
+        AN["Agent als DSM-Paket"]
+        DEV["Switches, Firewalls,<br/>FRITZ!Box, NAS"]
+        HV["Proxmox · vCenter/ESXi · Hyper-V"]
     end
 
-    subgraph S["RIMPERIO-Server — ein Docker-Stack"]
+    subgraph S["RIMPERIO-Server – ein Docker-Stack"]
         direction TB
         CA["caddy · 80/443, TLS"]
-        BE["backend — FastAPI<br/>Auth, Enrollment, Check-in,<br/>Checks, Patches, Alarme, Webhooks"]
-        FE["frontend — Vue 3"]
+        BE["backend – FastAPI<br/>Logs, RMM, Patches, Backup,<br/>Alarme, KI, Autopilot"]
+        FE["frontend – Vue 3"]
+        SY["syslog · UDP/TCP 514"]
+        GU["guacd · Remotedesktop"]
         DB[("PostgreSQL")]
+        OPT["optional: n8n, Open WebUI,<br/>Portainer, Postfix"]
     end
 
-    subgraph V["Verbraucher"]
+    subgraph V["Nutzer und Dienste"]
         direction LR
         B["Browser"]
         APP["RIMPERIO-App (Flutter)"]
-        N8N["n8n + Telegram + KI"]
+        EXT["Mail · Telegram · Webhooks<br/>KI-Anbieter · Vaultwarden<br/>Backup-Orte (S3, HiDrive, M365 …)"]
     end
 
-    RW & RL -->|"HTTPS + Agent-Token<br/>POST /api/agents/checkin"| CA
+    AW & AL & AN -->|"HTTPS + Geräteschlüssel<br/>Check-in, Long-Poll, Tunnel"| CA
+    DEV -->|Syslog| SY
+    BE -->|"HTTPS-API / SNMP"| DEV
+    BE -->|"API"| HV
     CA --> BE
     CA --> FE
+    SY --> DB
     BE --> DB
+    BE --> GU
+    BE <--> OPT
     B --> CA
-    APP -->|"WebView + Token"| CA
-    BE -->|"Webhook (HMAC)"| N8N
-    N8N -->|"Integrations-Token"| CA
+    APP -->|"/api/app (nativ)"| CA
+    BE <--> EXT
 ```
+
+Ausführlich mit allen Containern, Namen und Labels:
+[`docker-compose.yml`](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docker-compose.yml)
+und [`server/deploy/`](https://github.com/Phydran6/RIMPERIO-Server/blob/main/server/deploy/README.md).
+
+---
+
+## Der Stack
+
+| Container | Herkunft | Aufgabe |
+|---|---|---|
+| `rimperio-app-backend` | aus dem Quellcode gebaut | FastAPI: die ganze API, Hintergrundaufgaben (Checks, Patches, Backups, Abfragen), Autopilot |
+| `rimperio-app-frontend` | aus dem Quellcode gebaut | Vue 3 + Tailwind: Weboberfläche und eingebautes Handbuch |
+| `rimperio-app-syslog` | aus dem Quellcode gebaut | Syslog-Empfänger auf UDP/TCP 514, Parser für RFC 5424/3164, UniFi, Cisco, Fortinet … |
+| `rimperio-ext-postgres` | fremdes Image | PostgreSQL 17 – Logs, Geräte, Einstellungen |
+| `rimperio-ext-caddy` | fremdes Image | Reverse Proxy, automatisches HTTPS |
+| `rimperio-ext-guacd` | fremdes Image | Remotedesktop und Live-Sitzung im Browser |
+| optional | fremde Images | n8n, Open WebUI, Portainer, Postfix – im Installer wählbar, aus RIMPERIO heraus aktualisierbar |
+
+`app-*` wird über *System → Updates* aktualisiert (neuer Stand von GitHub, neu
+bauen), `ext-*` über *System → Container* (neueres Image). Der **Autopilot**
+erledigt beides auf Wunsch selbst; Kritisches wartet auf eine Freigabe – auch
+per App.
 
 ---
 
 ## Datenwege
 
-- **Agent → Server** (nur ausgehend): Enrollment mit gemeinsamem Geheimnis, danach
-  Check-in mit Messwerten, Inventur, Check-Ergebnisse und Befehls-Ergebnisse — alles
-  über HTTPS mit `Authorization: Bearer <AGENT-TOKEN>`. Der Server verbindet sich
-  **nie** zum Agent; der Agent holt seine Aufgaben beim Check-in ab (Pull).
-- **Browser / App → Server**: REST unter `/api/*`, Sitzungs-Token (JWT). Die App ist
-  eine gehärtete WebView auf dieselbe Oberfläche.
-- **Server → n8n**: ausgehende, HMAC-signierte Webhooks bei Ereignissen
-  (`alert.raised`, `command.finished`, `patch.available` …).
-- **n8n/KI → Server**: zurück über ein langlebiges **Integrations-Token** —
-  so lassen sich aus einem Telegram-Chat heraus Skripte auslösen (Human-in-the-loop).
+- **Agent → Server** (nur ausgehend): Anmeldung mit einer **Einladung**, die der
+  Agent sofort gegen einen eigenen **Geräteschlüssel** tauscht. Danach im Takt
+  Check-in (`/api/rmm/agent/checkin`) mit Messwerten, dazu Inventur, Logs
+  (Journal bzw. Ereignisprotokoll), Check-, Patch- und Befehlsergebnisse. Eine
+  zweite, offene **Warte-Verbindung** (`/api/rmm/agent/wait`, Long-Poll) liefert
+  Aufträge in Bruchteilen einer Sekunde. Der Server verbindet sich **nie** zum
+  Agent.
+- **Tunnel:** Für Live-Shell, Remotedesktop, RDP aus der App und die
+  Weiterleitung zu Geräten am Standort baut der Agent auf Auftrag eine
+  WebSocket-Verbindung zum Server auf (`/api/rmm/agent/tunnel/…`). Kein offener
+  Port, kein VPN.
+- **Agent als Sonde:** Steht ein Agent im selben Netz wie eine FRITZ!Box oder ein
+  NAS an einem anderen Standort, spricht der Server diese Geräte **durch den
+  Agent** an.
+- **Geräte ohne Agent:** Syslog an Port 514; NAS (Synology, TrueNAS), Proxmox,
+  VMware und Hyper-V über ihre HTTPS-API; Netzwerkgeräte per SNMP und Discovery;
+  Linux-Rechner auch per SSH.
+- **Browser → Server:** REST unter `/api/*` mit Sitzungs-Token (JWT);
+  Ereignisströme, Terminal und Downloads mit einem Ticket, das 60 s gilt.
+- **App → Server:** eigene, schlanke Schnittstelle `/api/app/*`. Beim Start
+  liefert `/api/app/bootstrap` API-Level und `capabilities` – so weiß die App,
+  was der Server kann, und zeigt sonst den Hinweis auf ein Server-Update.
+  Benachrichtigungen holt sie selbst ab (kein Push-Dienst), mit einem eigenen
+  Geräteschlüssel.
+- **Server → außen:** Meldungen per Mail, Telegram, App und Webhook/n8n;
+  KI-Auswertung und Analyse-Chat über den gewählten Anbieter; Zugangsdaten
+  live aus Vaultwarden; verschlüsselte Sicherungen an die Backup-Orte.
 
 ---
 
-## Drei Sorten Zugang
+## Zugänge
 
 | Zugang | Wer | Wofür |
 |---|---|---|
-| **Sitzungs-Token** (JWT) | Benutzer, App | die ganze API, nach Rolle (admin/operator/readonly) |
-| **Agent-Token** | Agents | nur Check-in, Inventur, Ergebnisse |
-| **Integrations-Token** | n8n, KI | API im Namen einer Rolle, langlebig |
+| **Sitzungs-Token** (JWT) | Benutzer in Browser und App | die API nach Rolle (Administrator/Benutzer, dazu Mandanten-Konten); Anmeldung mit Passwort + MFA, Passkey, LDAP oder **Microsoft 365** |
+| **Ticket** | Browser | ein Zweck, 60 s gültig (Terminal, Ereignisstrom, Download) |
+| **Einladung** | Installer | genau einen Geräteschlüssel anfordern |
+| **Geräteschlüssel** | Agent | nur für sein eigenes Gerät liefern; einzeln entwertbar |
+| **Generalschlüssel** | Sammler wie n8n | für beliebige Geräte einliefern |
+| **App-Geräteschlüssel** | App | nur Meldungen abholen, läuft nicht nach 24 h ab |
+| **Webhook-Token** | Abholdienste | gefilterte Logs ohne Anmeldung, gebremst |
 
-Dazu das **Enrollment-Geheimnis** als Vertrauensanker für die Erst-Anmeldung neuer
-Agents — jederzeit im Browser wechselbar.
+Schlüssel werden genau einmal angezeigt; in der Datenbank steht nur die
+Prüfsumme. Fremde Zugangsdaten (NAS, FRITZ!Box, Proxmox, vCenter) liegen als
+verschlüsselte **Referenz auf Vaultwarden** und werden bei jedem Gebrauch live
+gelesen.
 
-→ Einzelheiten und Sequenzdiagramme:
-[RIMPERIO-Server/docs/architektur.md](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/architektur.md)
+→ Einzelheiten: [Betrieb → Benutzer und Anmeldung](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/operate/README.md#benutzer-und-anmeldung)
+· [Zugangsschlüssel für Agents](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/operate/README.md#zugangsschlüssel-für-agents)
+· [API](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/api/README.md)
+
+---
+
+## Betriebsarten
+
+```mermaid
+flowchart LR
+    E["Einzelserver<br/>Docker-Stack"] --> M["Mandantenfähig<br/>eine Instanz, viele Kunden"]
+    E --> I["Instanz je Kunde<br/>--instance kunde1"]
+    E --> C["Cluster<br/>Knoten 1 Primary · Knoten 2 Hot Standby"]
+    ISO["Appliance-ISO<br/>Ubuntu LTS + Autoinstall"] --> E
+```
+
+| | |
+|---|---|
+| **Einzelserver** | ein Linux-Host, ein Installationsbefehl – der Normalfall |
+| **Appliance** | ISO booten, Netzwerk angeben; Einrichtung im Browser per Einmalcode oder auf der Konsole – [mehr](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/iso.md) |
+| **Mandanten** | eine Instanz, mehrere Kunden sauber getrennt – oder eine Instanz je Kunde auf demselben Server – [mehr](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/tenants/README.md) |
+| **Cluster** | zwei Knoten, eine Adresse: Cluster-IP (gleiches Netz) oder DNS-Failover über Standorte; Failover nach 60 s, automatische Rückkehr zu Knoten 1 – [mehr](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/cluster/README.md) |
 
 ---
 
 ## Weiter
 
 - [Komponenten](komponenten.md)
-- [Wegweiser — alle Links](wegweiser.md)
+- [Wegweiser – alle Links](wegweiser.md)
