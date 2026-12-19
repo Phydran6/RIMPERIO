@@ -4,15 +4,16 @@
 
 # RIMPERIO
 
-**Ein schlankes, selbst-gehostetes Remote Monitoring &amp; Management —
-Rechner sehen, überwachen, patchen und aus der Ferne steuern. Für Windows und
-Linux, ohne Lizenz, ohne Cloud.**
+**Logs, Überwachung und Fernwartung – selbst gehostet.
+Ein Server, eine Oberfläche, eine App.**
 
 Diese Repo ist die **Übersicht**: kein Code, sondern Landkarte, Erklärung und
 Einstieg in alle Teile des Projekts.
 
-[![Server](https://img.shields.io/badge/Server-RIMPERIO--Server-1f6feb?logo=github)](https://github.com/Phydran6/RIMPERIO-Server)
-[![App](https://img.shields.io/badge/App-RIMPERIO--App-02569B?logo=flutter&logoColor=white)](https://github.com/Phydran6/RIMPERIO-App)
+[![Server](https://img.shields.io/github/v/release/Phydran6/RIMPERIO-Server?label=Server&logo=github&color=1f6feb)](https://github.com/Phydran6/RIMPERIO-Server/releases/latest)
+[![App](https://img.shields.io/github/v/release/Phydran6/RIMPERIO-App?label=App&logo=flutter&logoColor=white&color=02569B)](https://github.com/Phydran6/RIMPERIO-App/releases/latest)
+[![Server CI](https://github.com/Phydran6/RIMPERIO-Server/actions/workflows/ci.yml/badge.svg)](https://github.com/Phydran6/RIMPERIO-Server/actions/workflows/ci.yml)
+[![App CI](https://github.com/Phydran6/RIMPERIO-App/actions/workflows/ci.yml/badge.svg)](https://github.com/Phydran6/RIMPERIO-App/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -23,31 +24,45 @@ Einstieg in alle Teile des Projekts.
 
 | Ich will … | Hier entlang |
 |---|---|
-| **sofort loslegen** | [Schnellstart](#schnellstart) · [Server-Installation](https://github.com/Phydran6/RIMPERIO-Server#schnellstart) |
+| **sofort loslegen** | [Schnellstart](#schnellstart) · [Installation](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/README.md) |
+| **RIMPERIO als Appliance aus dem ISO aufsetzen** | [Appliance-ISO](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/iso.md) |
 | **verstehen, wie das Ganze zusammenhängt** | [Architektur](docs/architektur.md) |
 | **wissen, welches Repo wofür da ist** | [Komponenten](docs/komponenten.md) |
-| **direkt zu einer Datei springen** | [Wegweiser — alle Links](docs/wegweiser.md) |
-| **einen Rechner anbinden (Agent)** | [Server · Installer &amp; Signatur](https://github.com/Phydran6/RIMPERIO-Server/blob/main/installer/README.md) |
-| **das System vom Handy steuern** | [RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App) |
+| **direkt zu einer Datei oder Anleitung springen** | [Wegweiser – alle Links](docs/wegweiser.md) |
+| **einen Rechner anbinden (Agent)** | [Agent](https://github.com/Phydran6/RIMPERIO-Server/blob/main/agent/README.md) · [Installer &amp; Signatur](https://github.com/Phydran6/RIMPERIO-Server/blob/main/agent/installer/README.md) · [per GPO verteilen](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/active-directory.md) |
+| **das System vom Handy steuern** | [RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App) · [APK herunterladen](https://github.com/Phydran6/RIMPERIO-App/releases/latest) |
+| **wissen, was neu ist** | [Server-Releases](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/changelog/releases.md) · [App-Releases](https://github.com/Phydran6/RIMPERIO-App/releases) |
 
 ---
 
 ## Was RIMPERIO ist
 
-In der Tradition von [Tactical RMM](https://docs.tacticalrmm.com/), im Stil von
-[LogBot](https://github.com/Phydran6/Logbot): ein Docker-Stack, ein
-Installationsbefehl, eine Oberfläche im Browser — dazu ein Agent für Windows und
-Linux und eine App fürs Handy.
+RIMPERIO sammelt die **Logs** aller Systeme im Netz, **überwacht** Rechner,
+Server, NAS, Hypervisoren und Netzwerkgeräte und **wartet sie aus der Ferne** –
+selbst gehostet, ohne Cloud, ein Docker-Stack, ein Installationsbefehl, alles im
+Browser und in der App.
 
-| | |
+Hervorgegangen ist es aus der früheren RMM-Fassung und dem Log-Server
+[LogBot](https://github.com/Phydran6/Logbot-Server). LogBot bleibt nutzbar, neue
+Funktionen kommen nur noch in RIMPERIO.
+
+| Bereich | Kurz gesagt |
 |---|---|
-| **Rechner sehen** | Inventur je Agent: OS, Hardware, Platten, Netz, installierte Software |
-| **Überwachen** | Live-Werte (CPU/RAM/Platte), geplante Checks (Dienst, Port, Ping, Skript) |
-| **Alarmieren** | Schwellen und „offline" — Alarme lösen sich selbst wieder auf |
-| **Patchen** | Windows-Updates und Linux-Pakete suchen und einspielen |
-| **Fernsteuern** | Befehle und Skripte an Agents schicken: PowerShell, CMD, Bash, sh |
-| **Automatisieren** | Ausgehende Webhooks → n8n; Human-in-the-loop via Telegram + KI |
-| **Ausliefern** | Agent als signierte `.exe` und `.msi` |
+| **Logs** | Syslog UDP/TCP 514 und Agents; jede Zeile im Klartext („was ist passiert, was tun“), Themenbereiche, Rausch-Erkennung und Sperrregeln, Aufbewahrung nach Stufen, Suche, Export, Archivierung |
+| **Fernwartung** | Agent für Windows (`.exe`/`.msi`, signiert), Linux und Raspberry Pi; Live-Werte, Inventur, Befehle und Skripte, **Live-Shell, Remotedesktop und RDP** durch einen verschlüsselten Agent-Tunnel (kein offener Port), Docker-Stacks, Verteilung per **Active Directory (GPO)** |
+| **Patchen** | Windows, Linux, Docker, NAS und Proxmox-Knoten; Stufen (Grundpatch/Wichtig/Kritisch) und Dringlichkeit, Freigaben mit KI-Einschätzung, Snapshot vor dem Patchen, rollierend im Wartungsfenster, DB-Updates mit Probelauf |
+| **Überwachen** | Checks, quittierbare Alarme, **RAID**, **Hardware** (SMART, RAM, Bluescreens), **Schwachstellen** (CVEs, ausgenutzte Lücken, Support-Ende – mit automatischer Behebung) |
+| **Hypervisoren** | **Proxmox VE komplett verwalten** (auch in der App); Überwachung von Proxmox, **VMware vCenter/ESXi** und **Hyper-V** mit Alarmen und Verlauf |
+| **NAS &amp; Netz** | Synology DSM und TrueNAS per HTTPS (Updates, Container, Hyper Backup), **FRITZ!Box über den Agent als Sonde**, SNMP, Netzwerk-Discovery, **Provider-Check** der Internetleitung |
+| **Backup** | Aufträge für RIMPERIO, Rechner, NAS, FRITZ!Box und Proxmox-VMs; Orte: SMB, SFTP, FTP(S), S3, **STRATO HiDrive**, **SharePoint, OneDrive, Google Drive, Dropbox**; immer AES-256-GCM-verschlüsselt, mit Probe-Wiederherstellung |
+| **Melden &amp; KI** | Mail, Telegram, Webhooks/n8n, App-Benachrichtigungen; KI-Auswertung (Claude, ChatGPT, OpenRouter, Open WebUI, Ollama …) und **Analyse-Chat** „Was ist los?“ |
+| **Zugang** | Rollen, MFA, Passkeys, LDAP, **Microsoft 365 (SSO)**; Zugangsdaten als Referenz in **Vaultwarden** |
+| **Betrieb** | **Autopilot** (hält sich selbst aktuell), Updates per Klick, verschlüsselte Sicherungen, Konsole im Browser, Zusatzdienste (n8n, Open WebUI, Portainer, Postfix) selbst aktualisieren |
+| **Skalieren** | **Mandantenfähig** oder eine Instanz je Kunde; **Cluster** aus zwei Knoten (Cluster-IP oder DNS-Failover über Standorte); **Appliance-ISO** |
+| **Lizenz** | Server lizenzfrei (Community, MIT); für Systemhäuser optional Lizenz und **Abrechnung je Gerät** |
+
+→ Vollständige Liste mit allen Einzelheiten:
+[RIMPERIO-Server → Was RIMPERIO kann](https://github.com/Phydran6/RIMPERIO-Server#was-rimperio-kann)
 
 ---
 
@@ -55,40 +70,44 @@ Linux und eine App fürs Handy.
 
 ```mermaid
 flowchart LR
-    subgraph Rechner["Verwaltete Rechner"]
-        AW["Windows-Agent"]
-        AL["Linux-Agent"]
+    subgraph Netz["Verwaltetes Netz"]
+        AG["RIMPERIO-Agent<br/>Windows · Linux · Pi · DSM"]
+        DEV["Switches, Firewalls,<br/>NAS, FRITZ!Box, Hypervisoren"]
     end
 
-    subgraph Server["RIMPERIO-Server — ein Docker-Stack"]
-        CA["caddy"]
+    subgraph Server["RIMPERIO-Server – ein Docker-Stack"]
+        CA["caddy · HTTPS"]
         BE["backend (FastAPI)"]
         FE["frontend (Vue 3)"]
+        SY["syslog :514"]
         DB[("PostgreSQL")]
     end
 
     B["Browser"]
-    APP["RIMPERIO-App<br/>(Flutter, Handy)"]
-    N8N["n8n + Telegram + KI"]
+    APP["RIMPERIO-App<br/>(Flutter, nativ)"]
+    EXT["Mail · Telegram · n8n · KI<br/>Vaultwarden · Cloud-Speicher"]
 
-    AW & AL -->|HTTPS + Token| CA
+    AG -->|"HTTPS + Geräteschlüssel<br/>+ Tunnel"| CA
+    DEV -->|Syslog| SY
+    BE -->|"HTTPS-API, SNMP"| DEV
     CA --> BE --> DB
     CA --> FE
+    SY --> DB
     B --> CA
-    APP -->|WebView + Token| CA
-    BE -->|Webhook| N8N
+    APP -->|"/api/app"| CA
+    BE <--> EXT
 
-    click BE "https://github.com/Phydran6/RIMPERIO-Server/tree/main/backend"
-    click FE "https://github.com/Phydran6/RIMPERIO-Server/tree/main/frontend"
-    click AW "https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent"
+    click BE "https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/backend"
+    click FE "https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/frontend"
+    click AG "https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent"
     click APP "https://github.com/Phydran6/RIMPERIO-App"
 ```
 
 | Repo | Was drin ist | Technik | Einstieg |
 |---|---|---|---|
-| 🖥️ **[RIMPERIO-Server](https://github.com/Phydran6/RIMPERIO-Server)** | Der Kern: Backend, Oberfläche, Agent, Installer, Deployment | Docker, FastAPI, Vue 3, PostgreSQL, Caddy, Go | [README](https://github.com/Phydran6/RIMPERIO-Server#readme) |
-| 📱 **[RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy — gehärtete WebView, Token verschlüsselt | Flutter / Dart | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
-| 🧭 **[RIMPERIO](https://github.com/Phydran6/RIMPERIO)** *(hier)* | Übersicht, Architektur, Wegweiser — kein Code | Markdown | [Wegweiser](docs/wegweiser.md) |
+| 🖥️ **[RIMPERIO-Server](https://github.com/Phydran6/RIMPERIO-Server)** | Der Kern: Backend, Weboberfläche, Syslog, Agent, Installer, Appliance-ISO, Cluster, Handbuch | Docker, FastAPI, Vue 3, PostgreSQL, Caddy, Go | [README](https://github.com/Phydran6/RIMPERIO-Server#readme) · [Doku](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/README.md) |
+| 📱 **[RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy – **native** App (keine WebView): Übersicht, Geräte, Meldungen, Live-Shell, RDP, Patches, Proxmox, NAS, Backup … | Flutter / Dart, Android &amp; iOS | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
+| 🧭 **[RIMPERIO](https://github.com/Phydran6/RIMPERIO)** *(hier)* | Übersicht, Architektur, Wegweiser – kein Code | Markdown | [Wegweiser](docs/wegweiser.md) |
 
 → Ausführlich je Baustein: **[docs/komponenten.md](docs/komponenten.md)**
 
@@ -96,17 +115,37 @@ flowchart LR
 
 ## Schnellstart
 
-**Server** — auf einem Linux-Host mit Root:
+**Server** – auf einem Linux-Host als root, mit **mindestens 4 GB RAM**. Der
+Assistent zeigt, was schon installiert ist, und fragt alles Weitere ab
+(auch die Domain für HTTPS):
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/Phydran6/RIMPERIO-Server/main/install.sh | sudo bash
+curl -sSL https://raw.githubusercontent.com/Phydran6/RIMPERIO-Server/main/server/setup.sh | sudo bash
 ```
 
-Danach: Oberfläche unter `http://SERVER-IP/` (Anmeldung `admin` / `admin`, sofort
-ändern). Agent anbinden über *Agents → Agent hinzufügen*.
+Ohne Rückfragen, gleich mit HTTPS
+([alle Optionen](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/README.md)):
 
-**Handy** — [RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App) bauen bzw.
-installieren, Server-Adresse eintragen, anmelden.
+```bash
+curl -sSL https://raw.githubusercontent.com/Phydran6/RIMPERIO-Server/main/install.sh \
+  | sudo bash -s -- --domain rmm.example.de --email du@example.de --yes
+```
+
+Danach: Oberfläche unter `https://DOMAIN` bzw. `http://SERVER-IP`, Anmeldung
+`admin` mit dem **Startpasswort, das der Installer am Ende anzeigt** – sofort
+ändern. Oder als Appliance: [ISO](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/iso.md)
+booten, Netzwerk angeben, fertig.
+
+**Rechner anbinden** – in der Oberfläche unter *Geräte → Rechner → Agent
+hinzufügen* stehen die fertigen Befehle (PowerShell, MSI, Linux) samt
+Server-Adresse; für eine Windows-Domäne das
+[GPO-Paket](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/active-directory.md).
+
+**Handy** – APK aus dem
+[neuesten App-Release](https://github.com/Phydran6/RIMPERIO-App/releases/latest)
+installieren, in der Weboberfläche unter *Benutzer → App verbinden* den QR-Code
+scannen (oder Server-Adresse und Anmeldung eintippen). Updates holt die App
+danach selbst.
 
 ---
 
@@ -114,15 +153,12 @@ installieren, Server-Adresse eintragen, anmelden.
 
 | | |
 |---|---|
-| **Versionsschema** | `JAHR.MONAT.TAG.STUNDE.MINUTE.SEKUNDE` — in allen Repos gleich |
-| **Lizenz** | [MIT](LICENSE) — wie alle Teile des Projekts |
-| **Diese Repo** | trägt keine Releases und keine Tags — sie zeigt nur auf die anderen |
-
-> **Ehrlich zur „von jedem Antivirus als OK"-Frage:** garantieren kann das
-> niemand. Der seriöse Weg ist echtes Code Signing (kostenlos über SignPath
-> Foundation für Open Source) + sauberer Build + Fehlalarm-Meldung — und genau
-> den geht RIMPERIO. Einzelheiten:
-> [Server · Installer &amp; Signatur](https://github.com/Phydran6/RIMPERIO-Server/blob/main/installer/README.md).
+| **Versionen** | [Semantic Versioning](https://semver.org/lang/de/) `MAJOR.MINOR.PATCH` – Server und App zählen **getrennt** (aktueller Stand: Badges oben) |
+| **Releases** | entstehen automatisch beim Merge auf `main`: Server mit Agent-Dateien (`.exe`, `.msi`, Linux), App mit APK und AAB |
+| **Zusammenspiel** | Die App fragt beim Server ab, was er kann (`capabilities`), und zeigt sonst den Hinweis auf ein Server-Update |
+| **Signatur** | Windows-Agent signiert über die [SignPath Foundation](https://signpath.org/), gebaut nur von GitHub Actions aus dem Quellcode |
+| **Lizenz** | [MIT](LICENSE) – wie alle Teile des Projekts |
+| **Diese Repo** | trägt keine Releases und keine Tags – sie zeigt nur auf die anderen |
 
 <div align="center">
 <sub>Entwickelt von <a href="https://github.com/Phydran6">Phydran6</a></sub>
