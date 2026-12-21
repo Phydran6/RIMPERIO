@@ -16,9 +16,9 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 
 | | |
 |---|---|
-| **Technik** | Docker Compose, FastAPI (Python), Vue 3 + Tailwind, PostgreSQL 17, Caddy 2, guacd; Agent in Go |
+| **Technik** | Docker Compose, FastAPI (Python), Vue 3 + Tailwind, PostgreSQL 17, Caddy 2, guacd, OpenBao, Docker Socket Proxy; Agent und Host-Helfer in Go |
 | **Installation** | Assistent `server/setup.sh` oder direkt `install.sh` – je ein Einzeiler; alternativ Appliance-ISO |
-| **Betrieb** | alles im Browser – Updates, Sicherung, Container, Konsole, Handbuch (*Hilfe → Handbuch*) |
+| **Betrieb** | alles im Browser – Updates, Sicherung, Container, Konsole (SSH als normaler Benutzer), Handbuch (*Hilfe → Handbuch*) |
 | **Version** | Semantic Versioning, Maßstab ist die Datei [`VERSION`](https://github.com/Phydran6/RIMPERIO-Server/blob/main/VERSION); Release automatisch beim Merge auf `main` |
 | **Lizenz** | MIT; Server lizenzfrei (Community), optional Lizenz und Abrechnung je Gerät |
 
@@ -26,15 +26,17 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 
 | Verzeichnis | Inhalt |
 |---|---|
-| [`server/backend/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/backend) | FastAPI: API, Anmeldung, Logs, RMM, Patchmanagement, Backup, Hypervisoren, NAS, FRITZ!Box, KI, Mail, Autopilot |
+| [`server/backend/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/backend) | FastAPI: API, Anmeldung, Logs, RMM, Patchmanagement, Backup, Hypervisoren, NAS, FRITZ!Box, KI, Mail, Autopilot; KI mit mehreren Verbindungen, Auswahl je Bereich und Ausweichen |
 | [`server/frontend/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/frontend) | Vue 3: Weboberfläche, Sprachen (Deutsch/Englisch), Handbuch |
 | [`server/syslog/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/syslog) | Syslog-Empfänger UDP/TCP 514 |
 | [`server/db/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/db) · [`server/caddy/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/caddy) · [`server/deploy/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/deploy) | Schema und Migration, Reverse Proxy, Compose-Varianten (externe DB, gehärtet, Zusatzdienste, Cluster) |
+| [`server/openbao/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/openbao) · [`server/docker-proxy/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/docker-proxy) | Tresor für Zugangsdaten, Socket Proxy mit Regeln für Docker |
 | [`server/install/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/install) · [`server/setup.sh`](https://github.com/Phydran6/RIMPERIO-Server/blob/main/server/setup.sh) | Systemprüfung und Installations-Assistent |
 | [`server/iso/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/iso) | Appliance-ISO: Ubuntu Server LTS mit Autoinstall, Bau und QEMU-Test |
 | [`server/cluster/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/cluster) | Zwei-Knoten-Cluster: Peer, Failover, Abgleich |
 | [`server/n8n/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/server/n8n) | fertige n8n-Workflows (Telegram, Analyse-Chat, KI) |
 | [`agent/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent) | Go-Agent `rimperio-agent` und Windows-Tray `rimperio-tray` – Windows, Linux (amd64/arm64/armv7/armv6), Synology-Paket |
+| [`agent/cmd/rimperio-hostd/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent/cmd/rimperio-hostd) · [`agent/internal/hostd/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent/internal/hostd) | Host-Helfer `rimperio-hostd`: feste Aktionsliste, Terminal-Zertifikate, OpenBao entsperren |
 | [`agent/installer/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent/installer) | `.exe`/`.msi` bauen und über SignPath signieren, Linux-Installer |
 | [`agent/logship/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/agent/logship) | reine Log-Agents für Linux und Windows |
 | [`licensing/`](https://github.com/Phydran6/RIMPERIO-Server/tree/main/licensing) | Lizenzen über ein GitHub-Repository ausstellen und widerrufen |
@@ -45,8 +47,8 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 
 | Workflow | Wann | Was |
 |---|---|---|
-| `ci.yml` | jeder PR, Push auf `main` | Version, Backend, Agent, Cluster, ISO-Skripte, Frontend, MSI |
-| `smoke.yml` | jeder PR, Push auf `main` | kompletter Stack einmal hochfahren |
+| `ci.yml` | jeder PR, Push auf `main` | Version, Backend, Agent, Cluster, ISO-Skripte, Frontend, MSI, Sicherheit (Compose-Regeln, Proxy, Trivy) |
+| `smoke.yml` | jeder PR, Push auf `main` | kompletter Stack einmal hochfahren – mit userns-remap, Host-Helfer, OpenBao und Ausbruchsversuchen |
 | `auto-release.yml` | geänderte `VERSION` auf `main` | Tag `v<Version>` und Release |
 | `agent-release.yml` | Tag `v*` | Agent bauen, signieren, ans Release hängen |
 | `iso-release.yml` | Tag `v*`, PRs an `server/iso/` | ISO bauen und in QEMU testweise installieren |
@@ -77,13 +79,13 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 |---|---|
 | **Geräte** | Rechnerseite mit Zustand und Last, **Live-Shell** (echtes Terminal), **RDP mit der Microsoft „Windows App“ durch den Agent-Tunnel – ohne VPN**, Agent aktualisieren |
 | **Meldungen** | Benachrichtigungen; Antippen führt direkt zum betroffenen System; Alarme quittieren |
-| **Analyse-Chat** | „Was ist los?“ – der Server prüft Logs, Alarme und Checks selbst |
+| **Analyse-Chat** | „Was ist los?“ – der Server prüft Logs, Alarme und Checks selbst; „automatisch“ oder eine bestimmte KI wählen, Hinweis, wer geantwortet hat |
 | **Logs** | ansehen, suchen, Themenbereiche, Rauschen und Sperrregeln, „KI erklärt“ |
 | **Updates &amp; Freigaben** | freigeben/ablehnen, installieren, Läufe, Zurückrollen, Snapshots aufräumen, Systemliste, DB-Updates |
 | **Proxmox &amp; Hypervisoren** | Proxmox komplett verwalten (Gäste, Snapshots, Sicherungen, Migrieren, Klonen, Knoten patchen); Überwachung von Proxmox, VMware und Hyper-V |
 | **NAS &amp; FRITZ!Box** | Zustand, Updates, Container, Shell; FRITZ!Box-Oberfläche, Protokolle, Einstellungen, Sicherung |
-| **Backup** | Aufträge, Jetzt sichern, bearbeiten, weitere Ziele, Probe-Wiederherstellung |
-| **Server** | Version, Update, Autopilot-Freigaben, Zusatzdienste aktualisieren, Dienste-Status, KI verbinden, Mandant umschalten |
+| **Backup** | ein Auftrag je System mit mehreren Orten, Jetzt sichern, bearbeiten, Stand je Ort, Probe-Wiederherstellung |
+| **Server** | Version, Update, Autopilot-Freigaben, Zusatzdienste aktualisieren, Dienste-Status, Mandant umschalten; **KI verbinden** – Claude-Abo per Assistent (mit Token-Ablauf und Nutzungslimit), Gemini, Ollama u. a., weitere KIs als Ausweich |
 
 ### Verzeichnisse
 

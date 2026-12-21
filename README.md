@@ -27,6 +27,7 @@ Einstieg in alle Teile des Projekts.
 | **sofort loslegen** | [Schnellstart](#schnellstart) · [Installation](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/README.md) |
 | **RIMPERIO als Appliance aus dem ISO aufsetzen** | [Appliance-ISO](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/iso.md) |
 | **verstehen, wie das Ganze zusammenhängt** | [Architektur](docs/architektur.md) |
+| **wissen, wie RIMPERIO abgesichert ist** | [Sicherheit](docs/architektur.md#sicherheit) · [Rechte des Servers](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/hostd.md) · [OpenBao](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/openbao.md) |
 | **wissen, welches Repo wofür da ist** | [Komponenten](docs/komponenten.md) |
 | **direkt zu einer Datei oder Anleitung springen** | [Wegweiser – alle Links](docs/wegweiser.md) |
 | **einen Rechner anbinden (Agent)** | [Agent](https://github.com/Phydran6/RIMPERIO-Server/blob/main/agent/README.md) · [Installer &amp; Signatur](https://github.com/Phydran6/RIMPERIO-Server/blob/main/agent/installer/README.md) · [per GPO verteilen](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/active-directory.md) |
@@ -54,10 +55,11 @@ Funktionen kommen nur noch in RIMPERIO.
 | **Überwachen** | Checks, quittierbare Alarme, **RAID**, **Hardware** (SMART, RAM, Bluescreens), **Schwachstellen** (CVEs, ausgenutzte Lücken, Support-Ende – mit automatischer Behebung) |
 | **Hypervisoren** | **Proxmox VE komplett verwalten** (auch in der App); Überwachung von Proxmox, **VMware vCenter/ESXi** und **Hyper-V** mit Alarmen und Verlauf |
 | **NAS &amp; Netz** | Synology DSM und TrueNAS per HTTPS (Updates, Container, Hyper Backup), **FRITZ!Box über den Agent als Sonde**, SNMP, Netzwerk-Discovery, **Provider-Check** der Internetleitung |
-| **Backup** | Aufträge für RIMPERIO, Rechner, NAS, FRITZ!Box und Proxmox-VMs; Orte: SMB, SFTP, FTP(S), S3, **STRATO HiDrive**, **SharePoint, OneDrive, Google Drive, Dropbox**; immer AES-256-GCM-verschlüsselt, mit Probe-Wiederherstellung |
-| **Melden &amp; KI** | Mail, Telegram, Webhooks/n8n, App-Benachrichtigungen; KI-Auswertung (Claude, ChatGPT, OpenRouter, Open WebUI, Ollama …) und **Analyse-Chat** „Was ist los?“ |
+| **Backup** | Aufträge für RIMPERIO, Rechner, NAS, FRITZ!Box und Proxmox-VMs; Orte: SMB, SFTP, FTP(S), S3, **STRATO HiDrive**, **SharePoint, OneDrive, Google Drive, Dropbox**; **ein Auftrag je System auf beliebig viele Orte**, smarte Aufbewahrung nach Generationen (Tag/Woche/Monat/Jahr); immer AES-256-GCM-verschlüsselt, mit Probe-Wiederherstellung |
+| **Melden &amp; KI** | Mail, Telegram, Webhooks/n8n, App-Benachrichtigungen; KI-Auswertung (Claude – auch über das eigene Abo –, ChatGPT, Gemini, OpenRouter, Open WebUI, Ollama …); **mehrere KIs zugleich**: je Bereich wählbar, mit **Ausweichen** (z. B. auf Ollama, wenn das Claude-Limit erreicht ist); **KI-Chat** „Was ist los?“ im Browser, in der App und per Telegram |
+| **Sicherheit** | Backend **ohne Rechte auf dem Server** (Host-Helfer mit fester Aktionsliste, Docker nur über einen Socket Proxy), **Container-Isolation** per userns-remap, **Zugangsdaten in OpenBao** statt in der Datenbank |
 | **Zugang** | Rollen, MFA, Passkeys, LDAP, **Microsoft 365 (SSO)**; Zugangsdaten als Referenz in **Vaultwarden** |
-| **Betrieb** | **Autopilot** (hält sich selbst aktuell), Updates per Klick, verschlüsselte Sicherungen, Konsole im Browser, Zusatzdienste (n8n, Open WebUI, Portainer, Postfix) selbst aktualisieren |
+| **Betrieb** | **Autopilot** (hält sich selbst aktuell), Updates per Klick, verschlüsselte Sicherungen, **Konsole im Browser** (SSH als normaler Benutzer, sudo mit zweitem Faktor), Zusatzdienste (n8n, Open WebUI, Portainer, Postfix) selbst aktualisieren |
 | **Skalieren** | **Mandantenfähig** oder eine Instanz je Kunde; **Cluster** aus zwei Knoten (Cluster-IP oder DNS-Failover über Standorte); **Appliance-ISO** |
 | **Lizenz** | Server lizenzfrei (Community, MIT); für Systemhäuser optional Lizenz und **Abrechnung je Gerät** |
 
@@ -81,6 +83,7 @@ flowchart LR
         FE["frontend (Vue 3)"]
         SY["syslog :514"]
         DB[("PostgreSQL")]
+        BAO["OpenBao · Geheimnisse"]
     end
 
     B["Browser"]
@@ -91,6 +94,7 @@ flowchart LR
     DEV -->|Syslog| SY
     BE -->|"HTTPS-API, SNMP"| DEV
     CA --> BE --> DB
+    BE --> BAO
     CA --> FE
     SY --> DB
     B --> CA
@@ -105,8 +109,8 @@ flowchart LR
 
 | Repo | Was drin ist | Technik | Einstieg |
 |---|---|---|---|
-| 🖥️ **[RIMPERIO-Server](https://github.com/Phydran6/RIMPERIO-Server)** | Der Kern: Backend, Weboberfläche, Syslog, Agent, Installer, Appliance-ISO, Cluster, Handbuch | Docker, FastAPI, Vue 3, PostgreSQL, Caddy, Go | [README](https://github.com/Phydran6/RIMPERIO-Server#readme) · [Doku](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/README.md) |
-| 📱 **[RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy – **native** App (keine WebView): Übersicht, Geräte, Meldungen, Live-Shell, RDP, Patches, Proxmox, NAS, Backup … | Flutter / Dart, Android &amp; iOS | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
+| 🖥️ **[RIMPERIO-Server](https://github.com/Phydran6/RIMPERIO-Server)** | Der Kern: Backend, Weboberfläche, Syslog, Agent, Installer, Appliance-ISO, Cluster, Handbuch | Docker, FastAPI, Vue 3, PostgreSQL, Caddy, OpenBao, Go | [README](https://github.com/Phydran6/RIMPERIO-Server#readme) · [Doku](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/README.md) |
+| 📱 **[RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy – **native** App (keine WebView): Übersicht, Geräte, Meldungen, Live-Shell, RDP, Patches, Proxmox, NAS, Backup, KI-Chat … | Flutter / Dart, Android &amp; iOS | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
 | 🧭 **[RIMPERIO](https://github.com/Phydran6/RIMPERIO)** *(hier)* | Übersicht, Architektur, Wegweiser – kein Code | Markdown | [Wegweiser](docs/wegweiser.md) |
 
 → Ausführlich je Baustein: **[docs/komponenten.md](docs/komponenten.md)**

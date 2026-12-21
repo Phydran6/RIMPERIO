@@ -23,19 +23,23 @@ flowchart TB
     subgraph S["RIMPERIO-Server – ein Docker-Stack"]
         direction TB
         CA["caddy · 80/443, TLS"]
-        BE["backend – FastAPI<br/>Logs, RMM, Patches, Backup,<br/>Alarme, KI, Autopilot"]
+        BE["backend – FastAPI<br/>Logs, RMM, Patches, Backup,<br/>Alarme, KI, Autopilot<br/>ohne Rechte auf dem Host"]
         FE["frontend – Vue 3"]
         SY["syslog · UDP/TCP 514"]
         GU["guacd · Remotedesktop"]
         DB[("PostgreSQL")]
+        BAO["openbao · Geheimnisse"]
+        DP["docker-proxy"]
         OPT["optional: n8n, Open WebUI,<br/>Portainer, Postfix"]
     end
+
+    HD["rimperio-hostd<br/>Host-Helfer (systemd)"]
 
     subgraph V["Nutzer und Dienste"]
         direction LR
         B["Browser"]
         APP["RIMPERIO-App (Flutter)"]
-        EXT["Mail · Telegram · Webhooks<br/>KI-Anbieter · Vaultwarden<br/>Backup-Orte (S3, HiDrive, M365 …)"]
+        EXT["Mail · Telegram · Webhooks<br/>mehrere KIs mit Ausweichen<br/>Vaultwarden<br/>Backup-Orte (S3, HiDrive, M365 …)"]
     end
 
     AW & AL & AN -->|"HTTPS + Geräteschlüssel<br/>Check-in, Long-Poll, Tunnel"| CA
@@ -47,6 +51,10 @@ flowchart TB
     SY --> DB
     BE --> DB
     BE --> GU
+    BE --> BAO
+    BE -->|"Docker lesen,<br/>starten/stoppen"| DP
+    BE -->|"feste Aktionsliste"| HD
+    HD -.->|entsperrt| BAO
     BE <--> OPT
     B --> CA
     APP -->|"/api/app (nativ)"| CA
@@ -69,6 +77,10 @@ und [`server/deploy/`](https://github.com/Phydran6/RIMPERIO-Server/blob/main/ser
 | `rimperio-ext-postgres` | fremdes Image | PostgreSQL 17 – Logs, Geräte, Einstellungen |
 | `rimperio-ext-caddy` | fremdes Image | Reverse Proxy, automatisches HTTPS |
 | `rimperio-ext-guacd` | fremdes Image | Remotedesktop und Live-Sitzung im Browser |
+| `rimperio-ext-openbao` | fremdes Image | Tresor für alle Zugangsdaten und Schlüssel; eigenes Netz nur mit dem Backend, schreibgeschützt |
+| `rimperio-ext-docker-proxy` | fremdes Image, eigene Regeln | einziger Weg des Backends zu Docker: lesen und starten/stoppen ja, Container erzeugen, `exec`, Images ziehen nein |
+| `rimperio-app-hostd-bootstrap` | aus dem Quellcode gebaut | Einmal-Dienst: richtet bei älteren Installationen beim Update den Host-Helfer ein |
+| `rimperio-hostd` | systemd-Dienst auf dem Host | Host-Helfer: Update, Rückfall, Neustart, Zusatzdienste, Terminal-Zertifikate, OpenBao entsperren – nur eine feste Liste von Aktionen |
 | optional | fremde Images | n8n, Open WebUI, Portainer, Postfix – im Installer wählbar, aus RIMPERIO heraus aktualisierbar |
 
 `app-*` wird über *System → Updates* aktualisiert (neuer Stand von GitHub, neu
@@ -105,8 +117,10 @@ per App.
   Benachrichtigungen holt sie selbst ab (kein Push-Dienst), mit einem eigenen
   Geräteschlüssel.
 - **Server → außen:** Meldungen per Mail, Telegram, App und Webhook/n8n;
-  KI-Auswertung und Analyse-Chat über den gewählten Anbieter; Zugangsdaten
-  live aus Vaultwarden; verschlüsselte Sicherungen an die Backup-Orte.
+  KI-Auswertung und Analyse-Chat über die je Bereich gewählte KI – ist sie
+  nicht erreichbar oder das Claude-Limit erreicht, antwortet die nächste
+  (z. B. Ollama im eigenen Netz); Zugangsdaten live aus Vaultwarden;
+  verschlüsselte Sicherungen an die Backup-Orte.
 
 ---
 
@@ -123,13 +137,33 @@ per App.
 | **Webhook-Token** | Abholdienste | gefilterte Logs ohne Anmeldung, gebremst |
 
 Schlüssel werden genau einmal angezeigt; in der Datenbank steht nur die
-Prüfsumme. Fremde Zugangsdaten (NAS, FRITZ!Box, Proxmox, vCenter) liegen als
-verschlüsselte **Referenz auf Vaultwarden** und werden bei jedem Gebrauch live
-gelesen.
+Prüfsumme. Gespeicherte Zugangsdaten und die Geheimnisse der Einstellungen
+(Mail, SSO, KI-Schlüssel, LDAP, Telegram …) liegen in **OpenBao** – die
+Datenbank und damit jede Sicherung enthält nur Verweise. Fremde Zugangsdaten
+(NAS, FRITZ!Box, Proxmox, vCenter) können außerdem als **Referenz auf
+Vaultwarden** liegen und werden bei jedem Gebrauch live gelesen.
 
 → Einzelheiten: [Betrieb → Benutzer und Anmeldung](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/operate/README.md#benutzer-und-anmeldung)
 · [Zugangsschlüssel für Agents](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/operate/README.md#zugangsschlüssel-für-agents)
 · [API](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/api/README.md)
+
+---
+
+## Sicherheit
+
+Wer das Backend übernimmt, soll damit nicht den Server haben. Dafür ist der
+Stack in Schritten umgebaut worden:
+
+| Schritt | Was | Mehr |
+|---|---|---|
+| **Rechte des Servers** | Backend als eigenes Konto ohne Fähigkeiten, schreibgeschützt, kein `privileged`; Docker nur über den Socket Proxy; alles am Host über den Host-Helfer `rimperio-hostd` mit fester Aktionsliste | [hostd](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/hostd.md) |
+| **Container-Isolation** | Docker mit `userns-remap`: root im Container ist auf dem Host ein Konto ohne Rechte; ISO und Installer richten es selbst ein | [userns](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/userns.md) |
+| **Konsole** | SSH als normaler Benutzer mit kurzlebigem Zertifikat (nie root); root nur über `sudo`, auf Wunsch mit Code aus einer Authenticator-App; SSH-Härtung auf Knopfdruck | [Terminal](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/terminal.md) |
+| **Geheimnisse** | Zugangsdaten und Schlüssel in OpenBao; der Host-Helfer entsperrt, das Backend bekommt nur eine einmal nutzbare Anmeldung | [OpenBao](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/security/openbao.md) |
+
+Die CI prüft das mit: der Job `security` (Compose-Regeln, Aktionsliste, Proxy,
+Trivy) und der Smoke-Test mit Ausbruchsversuchen, userns-remap und der Suche
+nach Geheimnissen in Datenbank und Dump.
 
 ---
 
