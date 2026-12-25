@@ -50,6 +50,8 @@ Dieselben Seiten zeigt RIMPERIO selbst unter *Hilfe → Handbuch*.
 | Hypervisoren (Proxmox, VMware, Hyper-V) | [Hypervisor-Überwachung](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/hypervisor.md) |
 | RAID, Hardware, Schwachstellen | [RAID](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/raid.md) · [Hardware](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/hardware.md) · [Schwachstellen](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/vulns.md) |
 | NAS, Raspberry Pi | [NAS und Spezialsysteme](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/nas.md) |
+| iPhone, iPad, Android (MDM) | [Mobilgeräte](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/mdm/README.md) |
+| Kindersicherung | [Familie](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/family/README.md) |
 | FRITZ!Box, Internetleitung, SNMP | [FRITZ!Box](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/fritzbox.md) · [Provider-Check](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/provider-check.md) · [SNMP](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/rmm/snmp.md) |
 
 ## Server – in den Code springen

@@ -106,6 +106,14 @@ per App.
 - **Agent als Sonde:** Steht ein Agent im selben Netz wie eine FRITZ!Box oder ein
   NAS an einem anderen Standort, spricht der Server diese Geräte **durch den
   Agent** an.
+- **iPhone und iPad → Server:** Apples MDM-Protokoll (`/api/mdm/…`), jedes Gerät
+  mit eigenem Zertifikat aus der Zertifizierungsstelle von RIMPERIO. Der Server
+  weckt sie über Apples Push-Dienst; Inhalte gehen nicht über Apple.
+- **Android → Server:** Die Verwaltungs-App holt sich ihren Soll-Zustand und
+  hält eine offene Verbindung – ohne Google-Dienste.
+- **Kindersicherung:** Der Server rechnet die Regeln in einen Plan für acht Tage
+  um. Android-Geräte und PCs setzen ihn selbst durch, auch ohne Netz; iPhones
+  und die FRITZ!Box schaltet der Server zur richtigen Zeit um.
 - **Geräte ohne Agent:** Syslog an Port 514; NAS (Synology, TrueNAS), Proxmox,
   VMware und Hyper-V über ihre HTTPS-API; Netzwerkgeräte per SNMP und Discovery;
   Linux-Rechner auch per SSH.

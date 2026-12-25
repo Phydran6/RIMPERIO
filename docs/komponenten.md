@@ -84,6 +84,8 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 | **Updates &amp; Freigaben** | freigeben/ablehnen, installieren, Läufe, Zurückrollen, Snapshots aufräumen, Systemliste, DB-Updates |
 | **Proxmox &amp; Hypervisoren** | Proxmox komplett verwalten (Gäste, Snapshots, Sicherungen, Migrieren, Klonen, Knoten patchen); Überwachung von Proxmox, VMware und Hyper-V |
 | **NAS &amp; FRITZ!Box** | Zustand, Updates, Container, Shell; FRITZ!Box-Oberfläche, Protokolle, Einstellungen, Sicherung |
+| **Mobilgeräte** | Zustand, Verstöße, sperren, Verloren-Modus, zurücksetzen, Freigaben, Geräte per QR-Code hinzufügen |
+| **Familie** | Pause, mehr Zeit, Wünsche und Regeln der Kinder |
 | **Backup** | ein Auftrag je System mit mehreren Orten, Jetzt sichern, bearbeiten, Stand je Ort, Probe-Wiederherstellung |
 | **Server** | Version, Update, Autopilot-Freigaben, Zusatzdienste aktualisieren, Dienste-Status, Mandant umschalten; **KI verbinden** – Claude-Abo per Assistent (mit Token-Ablauf und Nutzungslimit), Gemini, Ollama u. a., weitere KIs als Ausweich |
 
@@ -94,6 +96,7 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 | [`lib/core/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/core) | API, Sitzung, Speicher, Biometrie, Benachrichtigungen, RDP-Tunnel, App-Update |
 | [`lib/screens/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/screens) | alle Seiten der App |
 | [`lib/ui/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/ui) | Design, gemeinsame Bausteine |
+| [`android-agent/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/android-agent) | „RIMPERIO Verwaltung“: die Verwaltungs-App auf verwalteten Android-Geräten (Kotlin) |
 | [`scripts/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/scripts) | erzeugt und richtet `android/` und `ios/` ein |
 | [`store/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/store) · [`docs/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/docs) | Play-Store-Eintrag, Datenschutz |
 | [`test/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/test) | Tests (`flutter test`) |
