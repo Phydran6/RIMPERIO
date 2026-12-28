@@ -84,7 +84,7 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 | **Updates &amp; Freigaben** | freigeben/ablehnen, installieren, Läufe, Zurückrollen, Snapshots aufräumen, Systemliste, DB-Updates |
 | **Proxmox &amp; Hypervisoren** | Proxmox komplett verwalten (Gäste, Snapshots, Sicherungen, Migrieren, Klonen, Knoten patchen); Überwachung von Proxmox, VMware und Hyper-V |
 | **NAS &amp; FRITZ!Box** | Zustand, Updates, Container, Shell; FRITZ!Box-Oberfläche, Protokolle, Einstellungen, Sicherung |
-| **Mobilgeräte** | Zustand, Verstöße, sperren, Verloren-Modus, zurücksetzen, Freigaben, Geräte per QR-Code hinzufügen, Apps sichern und zurückspielen (Family) |
+| **Mobilgeräte** | Zustand, Verstöße, sperren, Verloren-Modus, zurücksetzen, Freigaben, Geräte per E-Mail oder QR-Code hinzufügen, Einstellungen eines Android-Handys ändern; Family: Handys sichern, zurückholen, auf ein neues Handy umziehen |
 | **Kindersicherung** | Pause, mehr Zeit, Wünsche und Regeln der Kinder |
 | **Backup** | ein Auftrag je System mit mehreren Orten, Jetzt sichern, bearbeiten, Stand je Ort, Probe-Wiederherstellung |
 | **Server** | Version, Update, Autopilot-Freigaben, Zusatzdienste aktualisieren, Dienste-Status, Mandant umschalten; **KI verbinden** – Claude-Abo per Assistent (mit Token-Ablauf und Nutzungslimit), Gemini, Ollama u. a., weitere KIs als Ausweich |
