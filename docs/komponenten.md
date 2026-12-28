@@ -56,10 +56,13 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 
 ---
 
-## 📱 RIMPERIO-App
+## 📱 RIMPERIO-MGMT und RIMPERIO-MDM
 
-> Die eigene Instanz am Handy – **nativ**, keine WebView. Spricht nur mit dem
+> **RIMPERIO-MGMT:** die eigene Instanz am Handy – **nativ**, keine WebView. Spricht nur mit dem
 > eigenen Server; kein Tracking, keine Werbung.
+>
+> **RIMPERIO-MDM:** läuft auf Android-Geräten, die der Server verwaltet; er verteilt sie selbst.
+> Beide liegen in einem Repo und haben eigene Versionen und Releases.
 
 **[github.com/Phydran6/RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)**
 · [![Release](https://img.shields.io/github/v/release/Phydran6/RIMPERIO-App?label=Release)](https://github.com/Phydran6/RIMPERIO-App/releases/latest)
@@ -96,7 +99,7 @@ Was in welchem Repo steckt, womit es gebaut ist und wo man hineinspringt.
 | [`lib/core/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/core) | API, Sitzung, Speicher, Biometrie, Benachrichtigungen, RDP-Tunnel, App-Update |
 | [`lib/screens/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/screens) | alle Seiten der App |
 | [`lib/ui/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/lib/ui) | Design, gemeinsame Bausteine |
-| [`android-agent/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/android-agent) | „RIMPERIO Verwaltung“: die Verwaltungs-App auf verwalteten Android-Geräten (Kotlin) |
+| [`android-agent/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/android-agent) | RIMPERIO-MDM: die App auf verwalteten Android-Geräten (Kotlin) |
 | [`scripts/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/scripts) | erzeugt und richtet `android/` und `ios/` ein |
 | [`store/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/store) · [`docs/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/docs) | Play-Store-Eintrag, Datenschutz |
 | [`test/`](https://github.com/Phydran6/RIMPERIO-App/tree/main/test) | Tests (`flutter test`) |

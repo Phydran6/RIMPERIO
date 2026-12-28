@@ -38,7 +38,7 @@ flowchart TB
     subgraph V["Nutzer und Dienste"]
         direction LR
         B["Browser"]
-        APP["RIMPERIO-App (Flutter)"]
+        APP["RIMPERIO-MGMT (Flutter)"]
         EXT["Mail · Telegram · Webhooks<br/>mehrere KIs mit Ausweichen<br/>Vaultwarden<br/>Backup-Orte (S3, HiDrive, M365 …)"]
     end
 
@@ -109,7 +109,7 @@ per App.
 - **iPhone und iPad → Server:** Apples MDM-Protokoll (`/api/mdm/…`), jedes Gerät
   mit eigenem Zertifikat aus der Zertifizierungsstelle von RIMPERIO. Der Server
   weckt sie über Apples Push-Dienst; Inhalte gehen nicht über Apple.
-- **Android → Server:** Die Verwaltungs-App holt sich ihren Soll-Zustand und
+- **Android → Server:** RIMPERIO-MDM holt sich seinen Soll-Zustand und
   hält eine offene Verbindung – ohne Google-Dienste.
 - **Kindersicherung:** Der Server rechnet die Regeln in einen Plan für acht Tage
   um. Android-Geräte und PCs setzen ihn selbst durch, auch ohne Netz; iPhones

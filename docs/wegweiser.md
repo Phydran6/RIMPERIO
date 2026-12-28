@@ -11,7 +11,7 @@ Jeder Link, den man beim Arbeiten mit und an RIMPERIO braucht – an einer Stell
 | Repo | Code | Issues | Pull Requests | Commits | Releases |
 |---|---|---|---|---|---|
 | **RIMPERIO-Server** | [→](https://github.com/Phydran6/RIMPERIO-Server) | [→](https://github.com/Phydran6/RIMPERIO-Server/issues) | [→](https://github.com/Phydran6/RIMPERIO-Server/pulls) | [→](https://github.com/Phydran6/RIMPERIO-Server/commits/main) | [→](https://github.com/Phydran6/RIMPERIO-Server/releases) |
-| **RIMPERIO-App** | [→](https://github.com/Phydran6/RIMPERIO-App) | [→](https://github.com/Phydran6/RIMPERIO-App/issues) | [→](https://github.com/Phydran6/RIMPERIO-App/pulls) | [→](https://github.com/Phydran6/RIMPERIO-App/commits/main) | [→](https://github.com/Phydran6/RIMPERIO-App/releases) |
+| **RIMPERIO-MGMT und -MDM** | [→](https://github.com/Phydran6/RIMPERIO-App) | [→](https://github.com/Phydran6/RIMPERIO-App/issues) | [→](https://github.com/Phydran6/RIMPERIO-App/pulls) | [→](https://github.com/Phydran6/RIMPERIO-App/commits/main) | [→](https://github.com/Phydran6/RIMPERIO-App/releases) |
 | **RIMPERIO** *(hier)* | [→](https://github.com/Phydran6/RIMPERIO) | [→](https://github.com/Phydran6/RIMPERIO/issues) | [→](https://github.com/Phydran6/RIMPERIO/pulls) | [→](https://github.com/Phydran6/RIMPERIO/commits/main) | keine |
 
 **Neueste Dateien:** [Agent für Windows und Linux](https://github.com/Phydran6/RIMPERIO-Server/releases/latest)
