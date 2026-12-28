@@ -142,6 +142,10 @@ curl -sSL https://raw.githubusercontent.com/Phydran6/RIMPERIO-Server/main/instal
   | sudo bash -s -- --domain rmm.example.de --email du@example.de --yes
 ```
 
+Nur einen Teil von RIMPERIO? **RMM**, **MDM** und **LogM** sind einzeln wählbar, etwa mit
+`--modules mdm` oder `--modules rmm,logm`
+([Module](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/modules.md)).
+
 Danach: Oberfläche unter `https://DOMAIN` bzw. `http://SERVER-IP`, Anmeldung
 `admin` mit dem **Startpasswort, das der Installer am Ende anzeigt** – sofort
 ändern. Oder als Appliance: [ISO](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/install/iso.md)
