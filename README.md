@@ -35,7 +35,7 @@ Einstieg in alle Teile des Projekts.
 | **ein Android-Handy sichern oder auf ein neues umziehen** | [Sicherungen (Family)](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/mdm/README.md#sicherungen-family) |
 | **die Einstellungen eines Handys aus der Ferne ändern** | [Einstellungen steuern (Android)](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/mdm/README.md#einstellungen-steuern-android) |
 | **Gerätezeiten der Kinder regeln** | [Kindersicherung (Family)](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/family/README.md) |
-| **das System vom Handy steuern** | [RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App) · [APK herunterladen](https://github.com/Phydran6/RIMPERIO-App/releases/latest) |
+| **das System vom Handy steuern** | [RIMPERIO-MGMT](https://github.com/Phydran6/RIMPERIO-App) · [APK herunterladen](https://github.com/Phydran6/RIMPERIO-App/releases/latest) |
 | **wissen, was neu ist** | [Server-Releases](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/changelog/releases.md) · [App-Releases](https://github.com/Phydran6/RIMPERIO-App/releases) |
 
 ---
@@ -94,7 +94,7 @@ flowchart LR
     end
 
     B["Browser"]
-    APP["RIMPERIO-App<br/>(Flutter, nativ)"]
+    APP["RIMPERIO-MGMT<br/>(Flutter, nativ)"]
     EXT["Mail · Telegram · n8n · KI<br/>Vaultwarden · Cloud-Speicher"]
 
     AG -->|"HTTPS + Geräteschlüssel<br/>+ Tunnel"| CA
@@ -117,7 +117,7 @@ flowchart LR
 | Repo | Was drin ist | Technik | Einstieg |
 |---|---|---|---|
 | 🖥️ **[RIMPERIO-Server](https://github.com/Phydran6/RIMPERIO-Server)** | Der Kern: Backend, Weboberfläche, Syslog, Agent, Installer, Appliance-ISO, Cluster, Handbuch | Docker, FastAPI, Vue 3, PostgreSQL, Caddy, OpenBao, Go | [README](https://github.com/Phydran6/RIMPERIO-Server#readme) · [Doku](https://github.com/Phydran6/RIMPERIO-Server/blob/main/docs/README.md) |
-| 📱 **[RIMPERIO-App](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy – **native** App (keine WebView): Übersicht, Geräte, Meldungen, Live-Shell, RDP, Patches, Proxmox, NAS, Backup, KI-Chat … | Flutter / Dart, Android &amp; iOS | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
+| 📱 **[RIMPERIO-MGMT](https://github.com/Phydran6/RIMPERIO-App)** | Die eigene Instanz am Handy – **native** App (keine WebView): Übersicht, Geräte, Meldungen, Live-Shell, RDP, Patches, Proxmox, NAS, Backup, KI-Chat … Im selben Repo: **RIMPERIO-MDM**, die App auf verwalteten Android-Geräten | Flutter / Dart, Android &amp; iOS; MDM in Kotlin | [README](https://github.com/Phydran6/RIMPERIO-App#readme) |
 | 🧭 **[RIMPERIO](https://github.com/Phydran6/RIMPERIO)** *(hier)* | Übersicht, Architektur, Wegweiser – kein Code | Markdown | [Wegweiser](docs/wegweiser.md) |
 
 → Ausführlich je Baustein: **[docs/komponenten.md](docs/komponenten.md)**
